@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3 uid="uid://dwfu76o8slysx"]
+
+[ext_resource type="PackedScene" uid="uid://dgnpeb4o5vtid" path="res://player.tscn" id="1_80nbo"]
+[ext_resource type="Script" uid="uid://f8fegnif4aqo" path="res://game.gd" id="1_feb5d"]
+
+[sub_resource type="Curve2D" id="Curve2D_fc0e3"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1152, 0, 0, 0, 0, 0, 1152, 648, 0, 0, 0, 0, 0, 648, 0, 0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[node name="Main" type="Node"]
+script = ExtResource("1_feb5d")
+
+[node name="Player" parent="." instance=ExtResource("1_80nbo")]
+
+[node name="StartTimer" type="Timer" parent="."]
+wait_time = 3.0
+
+[node name="ScoreTimer" type="Timer" parent="."]
+wait_time = 0.1
+
+[node name="AstroidTimer" type="Timer" parent="."]
+wait_time = 5.0
+
+[node name="StartPosition" type="Marker2D" parent="."]
+position = Vector2(576, 320)
+
+[node name="AstroidPath" type="Path2D" parent="."]
+curve = SubResource("Curve2D_fc0e3")
+
+[node name="AstroidSpawn" type="PathFollow2D" parent="AstroidPath"]
+
+[connection signal="hit" from="Player" to="." method="game_over"]
+[connection signal="timeout" from="StartTimer" to="." method="_on_start_timer_timeout"]
+[connection signal="timeout" from="ScoreTimer" to="." method="_on_score_timer_timeout"]
+[connection signal="timeout" from="AstroidTimer" to="." method="_on_astroid_timer_timeout"]

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cnyhig7o0np35"]
+
+[node name="Label" type="Label"]
+offset_left = 445.0
+offset_top = 280.0
+offset_right = 652.0
+offset_bottom = 303.0
+text = "Codesyth's Testing Ground"
