@@ -1,7 +1,69 @@
-[gd_scene load_steps=4 format=3 uid="uid://dwfu76o8slysx"]
+[gd_scene load_steps=6 format=3 uid="uid://dwfu76o8slysx"]
 
 [ext_resource type="PackedScene" uid="uid://dgnpeb4o5vtid" path="res://player.tscn" id="1_80nbo"]
-[ext_resource type="Script" uid="uid://f8fegnif4aqo" path="res://game.gd" id="1_feb5d"]
+[ext_resource type="PackedScene" uid="uid://w0ui0gsae4sv" path="res://astroid.tscn" id="2_e2o6t"]
+[ext_resource type="PackedScene" uid="uid://b2e7tc13vv3kg" path="res://hud.tscn" id="2_feb5d"]
+
+[sub_resource type="GDScript" id="GDScript_e2o6t"]
+script/source = "extends Node
+
+@export var astroid_scene: PackedScene
+var score: float = 0
+
+# Called when the node enters the scene tree for the first time.
+func _ready() -> void:
+	pass 
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta: float) -> void:
+	pass
+
+
+func game_over() -> void:
+	$ScoreTimer.stop()
+	$AstroidTimer.stop()
+	$HUD.show_game_over()
+	get_tree().call_group(\"astroids\", \"queue_free\")
+	
+func new_game() -> void:
+	score = 0
+	$HUD.update_score(score)
+	$HUD.show_message(\"Get Ready\")
+	$Player.start_new($StartPosition.position)
+	$StartTimer.start()
+	
+
+func _on_start_timer_timeout() -> void:
+	$AstroidTimer.start()
+	$ScoreTimer.start()
+
+
+func _on_score_timer_timeout() -> void:
+	score += 0.1
+	$HUD.update_score(score)
+	
+
+
+func _on_astroid_timer_timeout() -> void:
+	var astroid = astroid_scene.instantiate()
+	
+	var astroid_spawn_location = $AstroidPath/AstroidSpawn
+	astroid_spawn_location.progress_ratio = randf()
+	
+	astroid.position = astroid_spawn_location.position
+	
+	var direction = astroid_spawn_location.rotation + PI/2
+	
+	direction += randf_range(-PI/4, PI/4)
+	astroid.rotation = direction
+	
+	var velocity = Vector2(randf_range(150.0, 250.0), 0.0)
+	astroid.linear_velocity = velocity.rotated(direction)
+	
+	print(\"spawning astroid\")
+	add_child(astroid)
+"
 
 [sub_resource type="Curve2D" id="Curve2D_fc0e3"]
 _data = {
@@ -10,18 +72,19 @@ _data = {
 point_count = 5
 
 [node name="Main" type="Node"]
-script = ExtResource("1_feb5d")
+script = SubResource("GDScript_e2o6t")
+astroid_scene = ExtResource("2_e2o6t")
 
 [node name="Player" parent="." instance=ExtResource("1_80nbo")]
 
 [node name="StartTimer" type="Timer" parent="."]
 wait_time = 3.0
+one_shot = true
 
 [node name="ScoreTimer" type="Timer" parent="."]
 wait_time = 0.1
 
 [node name="AstroidTimer" type="Timer" parent="."]
-wait_time = 5.0
 
 [node name="StartPosition" type="Marker2D" parent="."]
 position = Vector2(576, 320)
@@ -31,7 +94,10 @@ curve = SubResource("Curve2D_fc0e3")
 
 [node name="AstroidSpawn" type="PathFollow2D" parent="AstroidPath"]
 
+[node name="HUD" parent="." instance=ExtResource("2_feb5d")]
+
 [connection signal="hit" from="Player" to="." method="game_over"]
 [connection signal="timeout" from="StartTimer" to="." method="_on_start_timer_timeout"]
 [connection signal="timeout" from="ScoreTimer" to="." method="_on_score_timer_timeout"]
 [connection signal="timeout" from="AstroidTimer" to="." method="_on_astroid_timer_timeout"]
+[connection signal="start_game" from="HUD" to="." method="new_game"]

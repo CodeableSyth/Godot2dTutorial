@@ -5,7 +5,7 @@
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ihboo"]
 
-[node name="Astroid" type="RigidBody2D"]
+[node name="Astroid" type="RigidBody2D" groups=["astroids"]]
 collision_mask = 0
 gravity_scale = 0.0
 script = ExtResource("1_ihboo")
