@@ -28,7 +28,7 @@ func show_game_over():
 	$StartButton.show()
 	
 func update_score(score):
-	$ScoreLabel.text = str(score)
+	$ScoreLabel.text = str(roundf(score*10)/10)
 	
 
 func _on_start_button_pressed() -> void:
